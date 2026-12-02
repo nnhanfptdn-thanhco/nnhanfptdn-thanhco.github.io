@@ -1,0 +1,205 @@
+---
+import { withBase } from '../lib/url';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  currentPath?: string;
+}
+
+const {
+  title,
+  description = 'Portfolio và Blog kỹ thuật của Trương Nam Nhân, sinh viên Kỹ thuật phần mềm tại Đại học FPT Đà Nẵng.',
+  currentPath = '/',
+} = Astro.props;
+
+const navLinks = [
+  { label: 'Dự án', href: '/projects' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'Giới thiệu', href: '/about' },
+];
+
+const isActive = (href: string) => {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+};
+
+const canonicalUrl = new URL(withBase(currentPath), Astro.site || 'https://nnhanfptdn-thanhco.github.io').toString();
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title="Blog Trương Nam Nhân" href={withBase('/rss.xml')} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme-preference');
+          var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <a href={withBase('/')} class="brand-wordmark">Trương Nam Nhân</a>
+
+        <nav class="desktop-nav" aria-label="Điều hướng chính">
+          {
+            navLinks.map((item) => (
+              <a
+                href={withBase(item.href)}
+                class="nav-link"
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+          <a
+            href="https://github.com/nnhanfptdn-thanhco"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="nav-link"
+          >
+            GitHub
+          </a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="theme-toggle"
+            id="theme-toggle"
+            aria-label="Chuyển đổi giao diện sáng và tối"
+          >
+            <span id="theme-label">Giao diện tối</span>
+          </button>
+
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+          >
+            Menu
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-drawer" id="mobile-drawer">
+        <div class="container">
+          <nav class="mobile-nav-list" aria-label="Điều hướng di động">
+            <a href={withBase('/')} class="nav-link" aria-current={isActive('/') ? 'page' : undefined}>
+              Trang chủ
+            </a>
+            {
+              navLinks.map((item) => (
+                <a
+                  href={withBase(item.href)}
+                  class="nav-link"
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              ))
+            }
+            <a
+              href="https://github.com/nnhanfptdn-thanhco"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="nav-link"
+            >
+              GitHub
+            </a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="meta-line">
+          Trương Nam Nhân · Đại học FPT Đà Nẵng
+        </p>
+        <div class="footer-links">
+          <a href="https://github.com/nnhanfptdn-thanhco" target="_blank" rel="noopener noreferrer">
+            GitHub (@nnhanfptdn-thanhco)
+          </a>
+          <a href="mailto:nnhanfptdn@gmail.com">nnhanfptdn@gmail.com</a>
+          <a href={withBase('/rss.xml')}>RSS Feed</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var header = document.getElementById('site-header');
+        var updateScroll = function () {
+          if (!header) return;
+          header.classList.toggle('is-scrolled', window.scrollY > 12);
+        };
+        updateScroll();
+        window.addEventListener('scroll', updateScroll, { passive: true });
+
+        var themeBtn = document.getElementById('theme-toggle');
+        var themeLabel = document.getElementById('theme-label');
+        var syncThemeUI = function () {
+          var current = document.documentElement.getAttribute('data-theme') || 'light';
+          if (themeLabel) {
+            themeLabel.textContent = current === 'dark' ? 'Giao diện sáng' : 'Giao diện tối';
+          }
+        };
+        syncThemeUI();
+
+        if (themeBtn) {
+          themeBtn.addEventListener('click', function () {
+            var current = document.documentElement.getAttribute('data-theme') || 'light';
+            var next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            try {
+              localStorage.setItem('theme-preference', next);
+            } catch (e) {}
+            syncThemeUI();
+          });
+        }
+
+        var menuBtn = document.getElementById('mobile-menu-btn');
+        var drawer = document.getElementById('mobile-drawer');
+        if (menuBtn && drawer) {
+          menuBtn.addEventListener('click', function () {
+            var isOpen = drawer.classList.toggle('is-open');
+            menuBtn.setAttribute('aria-expanded', String(isOpen));
+            menuBtn.textContent = isOpen ? 'Đóng' : 'Menu';
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

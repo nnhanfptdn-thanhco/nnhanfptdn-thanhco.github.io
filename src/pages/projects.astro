@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { projects } from '../data/projects';
+import { withBase } from '../lib/url';
+---
+
+<BaseLayout
+  title="Dự án · Trương Nam Nhân"
+  description="Chi tiết kiến trúc kỹ thuật, công nghệ và kiểm thử tự động của các dự án thực tế do Trương Nam Nhân phát triển."
+  currentPath="/projects"
+>
+  <section class="page-intro">
+    <div class="container">
+      <h1 class="page-title">Dự án đã xây dựng</h1>
+      <p class="prose-text">
+        Tập trung vào kiến trúc rõ ràng, kiểm soát chặt quyền truy cập dữ liệu và kiểm chứng bằng bài test thực tế thay vì chỉ làm giao diện tĩnh.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="project-list">
+        {
+          projects.map((project, index) => (
+            <article class:list={['project-row', index % 2 === 1 && 'project-row--reversed']}>
+              <div class="project-media">
+                <img
+                  src={withBase(project.image)}
+                  alt={project.imageAlt}
+                  width="1280"
+                  height="720"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                />
+              </div>
+
+              <div class="project-content">
+                <h2 class="project-title-heading">{project.name}</h2>
+                <p class="meta-line">Repository: {project.repoName}</p>
+                <p class="project-stack">{project.stack}</p>
+                <p class="prose-text">{project.summary}</p>
+                <ul class="project-highlights">
+                  {project.highlights.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+                <div class="project-links">
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-action"
+                  >
+                    Mở repository trên GitHub
+                  </a>
+                  {
+                    project.articleSlug && project.articleLabel && (
+                      <a href={withBase(`/blog/${project.articleSlug}`)} class="text-action">
+                        {project.articleLabel}
+                      </a>
+                    )
+                  }
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

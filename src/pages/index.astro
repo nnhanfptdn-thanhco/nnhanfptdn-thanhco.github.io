@@ -1,0 +1,155 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { projects } from '../data/projects';
+import { formatViDate, withBase } from '../lib/url';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout
+  title="Trương Nam Nhân · Portfolio & Blog Công Nghệ"
+  description="Portfolio và nhật ký kỹ thuật của Trương Nam Nhân, sinh viên Kỹ thuật phần mềm tại Đại học FPT Đà Nẵng: Next.js, TypeScript, Firebase Security Rules và SQL Server."
+  currentPath="/"
+>
+  <section class="masthead">
+    <div class="container">
+      <h1 class="hero-title">
+        Trương Nam Nhân xây dựng hệ thống web bảo mật và cơ sở dữ liệu chuẩn chỉnh.
+      </h1>
+      <p class="masthead-lead">
+        Sinh viên Kỹ thuật phần mềm tại Đại học FPT Đà Nẵng, tập trung vào Next.js, TypeScript, Firebase Security Rules và thiết kế SQL Server.
+      </p>
+      <a href="#projects" class="btn-primary">Khám phá dự án</a>
+    </div>
+  </section>
+
+  <section class="section-block" id="projects">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-heading">Dự án nổi bật</h2>
+        <a href={withBase('/projects')} class="text-action">Xem chi tiết kỹ thuật</a>
+      </div>
+
+      <div class="project-list">
+        {
+          projects.map((project, index) => (
+            <article class:list={['project-row', index % 2 === 1 && 'project-row--reversed']}>
+              <div class="project-media">
+                <img
+                  src={withBase(project.image)}
+                  alt={project.imageAlt}
+                  width="1280"
+                  height="720"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                />
+              </div>
+
+              <div class="project-content">
+                <h3 class="project-title-heading">{project.name}</h3>
+                <p class="project-stack">{project.stack}</p>
+                <p class="prose-text">{project.summary}</p>
+                <ul class="project-highlights">
+                  {project.highlights.slice(0, 3).map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+                <div class="project-links">
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-action"
+                  >
+                    Mã nguồn GitHub
+                  </a>
+                  {
+                    project.articleSlug && project.articleLabel && (
+                      <a href={withBase(`/blog/${project.articleSlug}`)} class="text-action">
+                        {project.articleLabel}
+                      </a>
+                    )
+                  }
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="writing">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-heading">Bài viết kỹ thuật</h2>
+        <a href={withBase('/blog')} class="text-action">Tất cả bài viết</a>
+      </div>
+
+      <div class="article-feed">
+        {
+          posts.map((post) => (
+            <article class="article-row">
+              <div class="article-meta-col">
+                <time class="meta-line tabular" datetime={post.data.pubDate.toISOString()}>
+                  {formatViDate(post.data.pubDate)}
+                </time>
+                <p class="meta-line">
+                  {post.data.readingTime} · {post.data.category}
+                </p>
+              </div>
+              <div>
+                <a href={withBase(`/blog/${post.id}`)} class="article-title-link">
+                  {post.data.title}
+                </a>
+                <p class="prose-text">{post.data.description}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="skills">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-heading">Năng lực cốt lõi</h2>
+        <a href={withBase('/about')} class="text-action">Hồ sơ và liên hệ</a>
+      </div>
+
+      <div class="matrix-grid">
+        <div class="matrix-group">
+          <h3 class="item-title">Frontend và Giao diện</h3>
+          <p>
+            Next.js 14 (App Router), React, Vite, TypeScript, Tailwind CSS, Astro, Chrome Manifest V3 và thiết kế responsive mobile-first.
+          </p>
+        </div>
+
+        <div class="matrix-group">
+          <h3 class="item-title">Backend và Bảo mật</h3>
+          <p>
+            Next.js Route Handlers, Hono, Firebase Admin SDK, Zod schema validation, mã băm HMAC-SHA256, Signed URL ngắn hạn và Firestore/Storage Security Rules.
+          </p>
+        </div>
+
+        <div class="matrix-group">
+          <h3 class="item-title">Cơ sở dữ liệu và Kiểm thử</h3>
+          <p>
+            SQL Server (T-SQL), chuẩn hóa lược đồ ERD, đánh chỉ mục và ràng buộc toàn vẹn; Cloud Firestore, Redis; kiểm thử với Vitest, Node.js test runner và Firebase Emulator.
+          </p>
+        </div>
+
+        <div class="matrix-group">
+          <h3 class="item-title">Học vấn và Liên hệ</h3>
+          <p>
+            Sinh viên ngành Kỹ thuật phần mềm tại Đại học FPT Đà Nẵng. Sẵn sàng trao đổi cơ hội thực tập, dự án kỹ thuật qua email{' '}
+            <a href="mailto:nnhanfptdn@gmail.com">nnhanfptdn@gmail.com</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,141 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatViDate, withBase } from '../../lib/url';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const categories = ['Tất cả', 'Bảo mật & Backend', 'Cơ sở dữ liệu', 'Kỹ thuật phần mềm'];
+---
+
+<BaseLayout
+  title="Blog kỹ thuật · Trương Nam Nhân"
+  description="Ghi chép kỹ thuật về Firestore & Cloud Storage Security Rules, mô hình cơ sở dữ liệu SQL Server và thiết kế dữ liệu sạch cho ứng dụng web."
+  currentPath="/blog"
+>
+  <section class="page-intro">
+    <div class="container">
+      <h1 class="page-title">Blog kỹ thuật</h1>
+      <p class="prose-text">
+        Tổng hợp bài phân tích chuyên sâu rút ra trực tiếp từ quá trình xây dựng ChoPass.vn và các hệ thống cơ sở dữ liệu quan hệ.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="filter-toolbar">
+        <div class="segmented-tabs" role="tablist" aria-label="Lọc bài viết theo chủ đề">
+          {
+            categories.map((cat, idx) => (
+              <button
+                type="button"
+                role="tab"
+                class="segmented-tab"
+                data-category={cat}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+              >
+                {cat}
+              </button>
+            ))
+          }
+        </div>
+
+        <label for="blog-search" class="sr-only">Tìm kiếm bài viết</label>
+        <input
+          id="blog-search"
+          type="search"
+          class="search-field"
+          placeholder="Tìm bài viết theo từ khóa..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="article-feed" id="article-feed">
+        {
+          posts.map((post) => (
+            <article
+              class="article-row"
+              data-post-item
+              data-category={post.data.category}
+              data-search={`${post.data.title} ${post.data.description} ${post.data.category}`.toLowerCase()}
+            >
+              <div class="article-meta-col">
+                <time class="meta-line tabular" datetime={post.data.pubDate.toISOString()}>
+                  {formatViDate(post.data.pubDate)}
+                </time>
+                <p class="meta-line">
+                  {post.data.readingTime} · {post.data.category}
+                </p>
+              </div>
+              <div>
+                <a href={withBase(`/blog/${post.id}`)} class="article-title-link">
+                  {post.data.title}
+                </a>
+                <p class="prose-text">{post.data.description}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <p class="empty-state" id="blog-empty" hidden>
+        Không tìm thấy bài viết phù hợp với bộ lọc hiện tại. Thử chuyển về mục Tất cả hoặc đổi từ khóa tìm kiếm.
+      </p>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.segmented-tab'));
+      var items = Array.prototype.slice.call(document.querySelectorAll('[data-post-item]'));
+      var searchInput = document.getElementById('blog-search');
+      var emptyMsg = document.getElementById('blog-empty');
+      var activeCategory = 'Tất cả';
+
+      function normalizeText(value) {
+        return (value || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .trim();
+      }
+
+      function applyFilter() {
+        var query = normalizeText(searchInput ? searchInput.value : '');
+        var visibleCount = 0;
+
+        items.forEach(function (item) {
+          var itemCat = item.getAttribute('data-category') || '';
+          var rawText = item.getAttribute('data-search') || '';
+          var matchCategory = activeCategory === 'Tất cả' || itemCat === activeCategory;
+          var matchQuery = !query || normalizeText(rawText).indexOf(query) !== -1;
+          var show = matchCategory && matchQuery;
+          item.hidden = !show;
+          if (show) visibleCount += 1;
+        });
+
+        if (emptyMsg) {
+          emptyMsg.hidden = visibleCount > 0;
+        }
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeCategory = tab.getAttribute('data-category') || 'Tất cả';
+          tabs.forEach(function (btn) {
+            btn.setAttribute('aria-selected', btn === tab ? 'true' : 'false');
+          });
+          applyFilter();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilter);
+      }
+    })();
+  </script>
+</BaseLayout>

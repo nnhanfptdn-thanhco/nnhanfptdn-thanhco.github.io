@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/url';
+---
+
+<BaseLayout
+  title="Giới thiệu · Trương Nam Nhân"
+  description="Hồ sơ kỹ thuật của Trương Nam Nhân: sinh viên Kỹ thuật phần mềm tại Đại học FPT Đà Nẵng."
+  currentPath="/about"
+>
+  <section class="page-intro">
+    <div class="container">
+      <h1 class="page-title">Trương Nam Nhân</h1>
+      <p class="prose-text">
+        Sinh viên ngành Kỹ thuật phần mềm tại Đại học FPT Đà Nẵng, định hướng phát triển các ứng dụng web đầy đủ quy trình bảo mật dữ liệu và hệ thống cơ sở dữ liệu rõ ràng.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="matrix-grid">
+        <div class="matrix-group">
+          <h2 class="section-heading">Định hướng kỹ thuật</h2>
+          <p>
+            Mình ưu tiên xây dựng sản phẩm chạy được từ đầu đến cuối: kiểm soát dữ liệu đầu vào bằng TypeScript và Zod, tách bạch quyền đọc ghi qua tầng API Server, và kiểm chứng bằng bài test tự động thay vì chỉ kiểm tra thủ công.
+          </p>
+        </div>
+
+        <div class="matrix-group">
+          <h2 class="section-heading">Công nghệ đang dùng</h2>
+          <p>
+            Ngôn ngữ chính: TypeScript, JavaScript, Java, T-SQL. Nền tảng và công cụ: Next.js 14, React, Node.js, Hono, Vite, Astro, Tailwind CSS, Chrome Manifest V3, Firebase (Admin SDK, Firestore, Storage Security Rules), SQL Server, Redis, Vitest và Git.
+          </p>
+        </div>
+
+        <div class="matrix-group">
+          <h2 class="section-heading">Dự án tiêu biểu</h2>
+          <p>
+            Chủ trì xây dựng nền tảng <a href={withBase('/projects')}>ChoPass.vn</a> (184 bài kiểm thử Vitest và Firebase Emulator), trò chơi <a href={withBase('/projects')}>PulseGrid Daily</a> trên Reddit Devvit Web, tiện ích <a href={withBase('/projects')}>TableGrab Pro</a> và hệ thống <a href={withBase('/projects')}>Staff Shift Management</a> bằng SQL Server.
+          </p>
+        </div>
+
+        <div class="matrix-group">
+          <h2 class="section-heading">Kết nối và trao đổi</h2>
+          <p>
+            Email liên hệ trực tiếp: <a href="mailto:nnhanfptdn@gmail.com">nnhanfptdn@gmail.com</a>. Toàn bộ mã nguồn công khai được lưu trữ tại{' '}
+            <a href="https://github.com/nnhanfptdn-thanhco" target="_blank" rel="noopener noreferrer">
+              github.com/nnhanfptdn-thanhco
+            </a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
