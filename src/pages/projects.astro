@@ -45,6 +45,18 @@ import { withBase } from '../lib/url';
                   ))}
                 </ul>
                 <div class="project-links">
+                  {
+                    project.demoUrl && (
+                      <a
+                        href={project.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-action"
+                      >
+                        Mở Live Demo
+                      </a>
+                    )
+                  }
                   <a
                     href={project.repoUrl}
                     target="_blank"

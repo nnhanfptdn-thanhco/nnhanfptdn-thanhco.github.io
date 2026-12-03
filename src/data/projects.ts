@@ -7,12 +7,32 @@ export interface ProjectItem {
   image: string;
   imageAlt: string;
   repoUrl: string;
+  demoUrl?: string;
   articleSlug?: string;
   articleLabel?: string;
   highlights: string[];
 }
 
 export const projects: ProjectItem[] = [
+  {
+    id: 'troflow',
+    name: 'TroFlow',
+    repoName: 'troflow',
+    summary:
+      'Hệ thống quản lý phòng trọ, chốt chỉ số điện nước (giá cố định và 6 bậc sinh hoạt EVN), chống xuất trùng hóa đơn theo tháng và tự mã hóa chuỗi chuyển khoản VietQR chuẩn EMVCo chạy hoàn toàn offline.',
+    stack: 'TypeScript · React 19 · Vite · Hono · SQLite / PostgreSQL · Docker · Vitest',
+    image: '/images/project-troflow.jpg',
+    imageAlt: 'Minh họa kiến trúc hệ thống quản lý trọ TroFlow gồm các phòng, đồng hồ điện nước và mã VietQR',
+    repoUrl: 'https://github.com/nnhanfptdn-thanhco/troflow',
+    demoUrl: 'https://nnhanfptdn-thanhco.github.io/troflow/',
+    articleSlug: 'thiet-ke-he-thong-tinh-tien-tro-va-vietqr-emvco',
+    articleLabel: 'Đọc phân tích VietQR và chống trùng hóa đơn',
+    highlights: [
+      'Khóa chống xuất trùng hóa đơn theo phòng và tháng qua composite UNIQUE (room_id, billing_month) trả về HTTP 409.',
+      'Tự mã hóa chuỗi EMVCo NAPAS 247 (AID A000000727) và tính mã kiểm tra CRC-16/CCITT-FALSE trực tiếp trên client/server.',
+      'Phân quyền Chủ trọ và Khách thuê qua Bearer token ký HMAC-SHA256, kèm bộ 16 unit/API tests và Docker Compose.',
+    ],
+  },
   {
     id: 'chopass',
     name: 'ChoPass.vn',
@@ -59,6 +79,7 @@ export const projects: ProjectItem[] = [
     image: '/images/project-tablegrab.jpg',
     imageAlt: 'Minh họa bảng dữ liệu HTML đang trích xuất thành các thẻ tài liệu có cấu trúc',
     repoUrl: 'https://github.com/nnhanfptdn-thanhco/tablegrab-pro',
+    demoUrl: 'https://nnhanfptdn-thanhco.github.io/tablegrab-pro/',
     highlights: [
       'Hoạt động song song dưới dạng Chrome Extension (activeTab, scripting) và ứng dụng web tĩnh không cần backend.',
       'Hàm toCSV chèn sẵn UTF-8 BOM để mở tiếng Việt không lỗi font trên Microsoft Excel và chuẩn hóa RFC-4180.',
